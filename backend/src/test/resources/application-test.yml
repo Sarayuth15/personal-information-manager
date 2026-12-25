@@ -3,3 +3,8 @@
 spring:
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_TEST_DATABASE:pim_test}?sslMode=${MYSQL_SSL_MODE:PREFERRED}&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+
+pim:
+  telegram:
+    # Test-only value; never used outside tests.
+    webhook-secret: test-webhook-secret-0123456789abcdef

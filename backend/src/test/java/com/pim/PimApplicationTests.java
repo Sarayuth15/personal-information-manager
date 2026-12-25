@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,6 +34,9 @@ class PimApplicationTests {
 	@Test
 	void nonHealthActuatorEndpointsAreNotExposed() throws Exception {
 		mockMvc.perform(get("/actuator/env"))
+				.andExpect(status().isUnauthorized());
+		// Not there for signed-in users either.
+		mockMvc.perform(get("/actuator/env").with(user("someone")))
 				.andExpect(status().isNotFound());
 	}
 
