@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
+// Run through `npm test` (scripts/vitest.mjs), which works around a Windows
+// drive-letter casing issue.
 export default defineConfig({
   plugins: [react()],
   resolve: {
