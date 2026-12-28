@@ -20,6 +20,16 @@ GRANT ALL PRIVILEGES ON pim_test.* TO 'pim'@'%';
 
 Flyway creates the tables the first time the backend or the tests connect.
 
+### Using Docker instead
+
+With Docker, and `.env` filled in, this starts MySQL on `127.0.0.1:MYSQL_PORT` and creates the application database and user:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
+```
+
+To run the backend tests as well, connect as `root` and create `pim_test` with the matching `CREATE DATABASE` and `GRANT` statements above.
+
 ## `users`
 
 | Column | Type | Notes |
