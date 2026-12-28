@@ -8,9 +8,9 @@ Telegram user → Telegram bot → Spring Boot webhook → MySQL → REST API �
 
 Messages are stored exactly as they arrive. Nothing is categorised, summarised, translated or rewritten.
 
-> **Status:** Phase 9 (testing and bug fixing). See `CLAUDE.md` §12.
+> **Status:** Phase 10 (Docker and deployment). See `CLAUDE.md` §12.
 >
-> Documentation: [architecture](docs/architecture.md), [database](docs/database.md), [API](docs/api.md), [Telegram setup](docs/telegram.md).
+> Documentation: [architecture](docs/architecture.md), [database](docs/database.md), [API](docs/api.md), [Telegram setup](docs/telegram.md), [deployment](docs/deployment.md).
 
 ## Repository layout
 
@@ -19,14 +19,15 @@ Messages are stored exactly as they arrive. Nothing is categorised, summarised, 
 | `backend/` | Spring Boot 4.1 (Java 21, Maven), package `com.pim` |
 | `frontend/` | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Lucide |
 | `docs/ui-reference/` | UI designs. These are the source of truth for the frontend. |
-| `docker-compose.yml` | MySQL in Docker. **Not used right now**; kept for deployment (Phase 10). |
+| `docker-compose.yml`, `deploy/` | The complete application in Docker, behind a Caddy reverse proxy. See [deployment](docs/deployment.md). |
+| `docker-compose.dev.yml` | Optional: runs only MySQL in Docker for local development |
 | `.env.example` | Environment variables template |
 
 ## Prerequisites
 
 - **JDK 21.** Set `JAVA_HOME` to it. `./mvnw` uses `JAVA_HOME`, not whichever `java` is first on your PATH.
 - **Node.js 24** and npm 11
-- **A MySQL 8 server** you can reach from this machine. Docker isn't required.
+- **A MySQL 8 server** you can reach from this machine. Docker isn't required, but [can run it for you](docs/database.md#using-docker-instead).
 
 ## Local development
 
@@ -107,8 +108,9 @@ Start the backend first, then sign in with `PIM_OWNER_USERNAME` and `PIM_OWNER_P
 | `SESSION_COOKIE_SECURE` | backend | `true` when served over HTTPS (default `false`) |
 | `PIM_OWNER_DISPLAY_NAME` | backend | Optional display name |
 | `PIM_OWNER_TELEGRAM_USER_ID` | backend | Your Telegram user ID. Only messages from this account are stored. |
-| `MYSQL_ROOT_PASSWORD` | docker-compose only | Not used while Docker is off |
+| `MYSQL_ROOT_PASSWORD` | Docker only | MySQL administrator password |
+| `SITE_URL` | Docker only | Public address of the site (default `http://localhost`). With `https://`, the certificate is automatic. |
 | `NEXT_PUBLIC_API_BASE_URL` | frontend (`frontend/.env.local`) | Backend address (default `http://localhost:8585`). Leave it empty when a reverse proxy serves the API and the website from the same address. Read at build time. |
-| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | frontend (`frontend/.env.local`) | Optional. Your bot's username, so the "New" buttons open the Telegram chat. |
+| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | frontend (`frontend/.env.local`; root `.env` with Docker) | Optional. Your bot's username, so the "New" buttons open the Telegram chat. |
 
-See [docs/telegram.md](docs/telegram.md) for bot and webhook setup. New variables will be added to this table and to `.env.example` in the phase that introduces them.
+See [docs/telegram.md](docs/telegram.md) for bot and webhook setup.

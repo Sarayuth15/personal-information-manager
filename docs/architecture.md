@@ -85,7 +85,16 @@ Message filters (`q`, `from`, `to`, `sort`) live in the URL, so filtered views c
 
 "Today", "Yesterday", the greeting and the dashboard boundaries depend on the viewer's clock and time zone. They render on the client only (`useNow` returns `null` during server rendering), which avoids hydration mismatches. The dashboard sends the browser's time zone to the API.
 
-### Reference-to-PIM mapping (approved)
+## Deployment
+
+Docker Compose runs MySQL, the backend, the website and a Caddy reverse proxy (see [deployment.md](deployment.md)).
+
+- **One address:** Caddy sends `/api/*` to the backend and everything else to Next.js, so cookies are same-origin. `/actuator` is not reachable from outside.
+- **Client IP:** the backend trusts the proxy's `X-Forwarded-*` headers (`SERVER_FORWARD_HEADERS_STRATEGY=native`), and Caddy discards any that clients send, so the sign-in lockout can't be bypassed with a fake address. This is set only in Compose, where nothing but the proxy can reach the backend.
+- **Logs:** Caddy's log leaves out request headers and URLs, which can contain the webhook secret, session cookies and search text.
+- **One backend instance:** sessions and the sign-in lockout are kept in memory.
+
+## Reference-to-PIM mapping (approved)
 
 | Reference (dashboard.jpg) | PIM |
 |---|---|

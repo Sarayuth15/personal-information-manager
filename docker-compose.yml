@@ -1,10 +1,12 @@
-# NOT USED in local development right now - MySQL runs outside Docker.
-# Kept for Phase 10 (deployment) and for machines that can run Docker.
-# Starts MySQL only.
+# The complete application: MySQL, backend, website and reverse proxy.
+# See docs/deployment.md. Only the proxy is reachable from outside.
+#
+#   docker compose up -d --build
+name: pim
+
 services:
   mysql:
     image: mysql:8.4
-    container_name: pim-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:?set MYSQL_DATABASE in .env}
@@ -16,16 +18,85 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --default-time-zone=+00:00
-    ports:
-      # Bound to localhost only - not reachable from other machines.
-      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+    networks: [data]
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 10s
+      # Over TCP: the temporary server used for first-time setup only listens
+      # on the socket, so it isn't mistaken for the real one.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
       timeout: 5s
+      start_period: 60s
       retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_SSL_MODE: REQUIRED
+      SERVER_PORT: 8585
+      # Use the client address and scheme reported by the proxy. Sign-in
+      # lockout needs the real IP. Safe because only the proxy can connect.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:?set TELEGRAM_WEBHOOK_SECRET in .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      # The proxy serves the API on the site's own address. The webhook is
+      # registered on startup when this is an https:// address.
+      TELEGRAM_WEBHOOK_BASE_URL: ${SITE_URL:-http://localhost}
+      PIM_OWNER_USERNAME: ${PIM_OWNER_USERNAME:?set PIM_OWNER_USERNAME in .env}
+      PIM_OWNER_PASSWORD: ${PIM_OWNER_PASSWORD:-}
+      PIM_OWNER_DISPLAY_NAME: ${PIM_OWNER_DISPLAY_NAME:-}
+      PIM_OWNER_TELEGRAM_USER_ID: ${PIM_OWNER_TELEGRAM_USER_ID:-}
+      CORS_ALLOWED_ORIGINS: ${SITE_URL:-http://localhost}
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-12h}
+      # Browsers also accept secure cookies from http://localhost (not Safari).
+      SESSION_COOKIE_SECURE: "true"
+    networks: [web, data]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-}
+    restart: unless-stopped
+    networks: [web]
+    security_opt: ["no-new-privileges:true"]
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+
+networks:
+  web:
+  data:
 
 volumes:
   mysql-data:
+  # Holds the HTTPS certificates.
+  caddy-data:
+  caddy-config:

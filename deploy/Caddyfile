@@ -1,0 +1,35 @@
+# Reverse proxy: serves the website and the API from one address.
+# When SITE_URL starts with https://, Caddy gets and renews the certificate.
+{
+	# Failed requests are logged. Leave out headers (webhook secret, session
+	# cookie) and the URI (message search text).
+	log {
+		format filter {
+			request>headers delete
+			request>uri delete
+		}
+	}
+}
+
+{$SITE_URL} {
+	encode
+
+	# Only /api is routed to the backend; /actuator stays private.
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy backend:8585
+	}
+
+	handle {
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			-X-Powered-By
+		}
+		reverse_proxy frontend:3000
+	}
+}
