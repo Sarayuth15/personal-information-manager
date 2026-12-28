@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-client";
-import { toQueryState, type QueryState } from "@/lib/query-state";
+import { useQueryState, type QueryState } from "@/lib/query-state";
 import type { DashboardStats } from "@/types/dashboard";
 
 /** Dashboard statistics, with day, week and month boundaries in the viewer's time zone. */
@@ -17,5 +17,5 @@ export function useDashboardStats(): QueryState<DashboardStats> {
         signal,
       }),
   });
-  return toQueryState(query);
+  return useQueryState(query);
 }

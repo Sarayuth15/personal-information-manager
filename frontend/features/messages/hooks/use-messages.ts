@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ApiRequestError, apiRequest, isUnauthorized } from "@/lib/api-client";
 import { getQueryClient, queryKeys } from "@/lib/query-client";
-import { toQueryState, type QueryState } from "@/lib/query-state";
+import { useQueryState, type QueryState } from "@/lib/query-state";
 import { redirectToLogin } from "@/lib/session-redirect";
 import type { PageResponse } from "@/types/api";
 import type { MessageDetail, MessageSort, MessageSummary } from "@/types/message";
@@ -70,7 +70,7 @@ export function useMessages({ q, from, to, sort }: MessageFilters): MessagesResu
   const list = useMemo(() => (data ? toMessageList(data.pages) : undefined), [data]);
 
   return {
-    state: toQueryState({ data: list, error }),
+    state: useQueryState({ data: list, error }),
     loadMore: () => void fetchNextPage(),
     loadingMore: isFetchingNextPage,
     loadMoreError: isFetchNextPageError && error ? error.message : null,
@@ -92,7 +92,8 @@ export function useMessage(id: number): QueryState<MessageDetail | null> {
     },
     enabled: validId,
   });
-  return validId ? toQueryState(query) : { status: "success", data: null };
+  const state = useQueryState(query);
+  return validId ? state : { status: "success", data: null };
 }
 
 /** Deletes a message and refreshes the lists and statistics that included it. */
