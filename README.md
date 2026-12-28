@@ -36,7 +36,7 @@ Messages are stored exactly as they arrive. Nothing is categorised, summarised, 
 cp .env.example .env    # then replace every placeholder value
 ```
 
-`.env` is git-ignored. Never commit it.
+`backend/.env` works too (template: `backend/.env.example`). Both are git-ignored. Never commit them.
 
 ### 2. Database
 
@@ -99,6 +99,8 @@ Start the backend first, then sign in with `PIM_OWNER_USERNAME` and `PIM_OWNER_P
 | `MYSQL_SSL_MODE` | backend | Connection encryption (default `PREFERRED`; use `REQUIRED` for a remote server) |
 | `SERVER_PORT` | backend | HTTP port (default `8585`) |
 | `TELEGRAM_WEBHOOK_SECRET` | backend | **Required.** Webhook secret token, 32-256 characters of `A-Z a-z 0-9 _ -` |
+| `TELEGRAM_BOT_TOKEN` | backend | Bot token from @BotFather, used to register the webhook on startup |
+| `TELEGRAM_WEBHOOK_BASE_URL` | backend | Public HTTPS address of the backend, without a path. When set, the webhook is registered on every start. |
 | `PIM_OWNER_USERNAME` / `PIM_OWNER_PASSWORD` | backend | Your sign-in for the web dashboard, created on startup (password at least 12 characters and at most 72 bytes, stored as a BCrypt hash) |
 | `CORS_ALLOWED_ORIGINS` | backend | Browser origins allowed to call the API (default `http://localhost:3000`) |
 | `SESSION_TIMEOUT` | backend | Idle session lifetime (default `12h`) |

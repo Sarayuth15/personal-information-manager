@@ -58,6 +58,8 @@ pim:
   telegram:
     # Required. Must match the secret_token passed to Telegram's setWebhook.
     webhook-secret: ${TELEGRAM_WEBHOOK_SECRET:}
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    webhook-base-url: ${TELEGRAM_WEBHOOK_BASE_URL:}
   # Optional owner account created on startup (see docs/telegram.md).
   owner:
     username: ${PIM_OWNER_USERNAME:}
