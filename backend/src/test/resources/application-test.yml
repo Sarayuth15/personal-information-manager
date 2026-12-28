@@ -8,3 +8,6 @@ pim:
   telegram:
     # Test-only value; never used outside tests.
     webhook-secret: test-webhook-secret-0123456789abcdef
+    # Empty, so tests never use the real bot or change its webhook.
+    bot-token: ""
+    webhook-base-url: ""

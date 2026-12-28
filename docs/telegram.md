@@ -17,7 +17,7 @@ Steps 2 to 5 still return **200**, so Telegram doesn't keep re-sending updates t
 
 ### 1. Create a bot
 
-In Telegram, talk to [@BotFather](https://t.me/BotFather), send `/newbot`, and keep the **bot token** it gives you. The backend doesn't need the token; you only use it once to register the webhook (step 5). Treat it like a password: anyone who has it controls the bot.
+In Telegram, talk to [@BotFather](https://t.me/BotFather), send `/newbot`, and keep the **bot token** it gives you. The backend uses it only to register the webhook (step 5). Treat it like a password: anyone who has it controls the bot.
 
 ### 2. Find your Telegram user ID
 
@@ -28,6 +28,7 @@ Send any message to [@userinfobot](https://t.me/userinfobot). It replies with yo
 ```properties
 # 32-256 characters of A-Z a-z 0-9 _ -   (e.g. openssl rand -hex 32)
 TELEGRAM_WEBHOOK_SECRET=<random secret>
+TELEGRAM_BOT_TOKEN=<bot token from step 1>
 
 PIM_OWNER_USERNAME=<login name for the web dashboard>
 PIM_OWNER_PASSWORD=<at least 12 characters, at most 72 bytes>
@@ -47,23 +48,26 @@ cloudflared tunnel --url http://localhost:8585
 ngrok http 8585
 ```
 
-Each tool prints a public `https://…` URL.
+Each tool prints a public `https://…` URL. Add it to `.env`, without a path:
 
-### 5. Register the webhook
-
-Replace the placeholders and run once. (On Windows PowerShell, use `curl.exe` and put the command on one line.)
-
-```bash
-curl "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
-  -d "url=https://<public-host>/api/telegram/webhook" \
-  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>" \
-  -d "allowed_updates=[\"message\"]" \
-  -d "drop_pending_updates=true"
+```properties
+TELEGRAM_WEBHOOK_BASE_URL=https://<public-host>
 ```
 
-Check it with `curl "https://api.telegram.org/bot<BOT_TOKEN>/getWebhookInfo"`. `last_error_message` shows any delivery problem.
+### 5. Start the backend
 
-Free tunnel URLs change each time the tunnel restarts, so you need to run `setWebhook` again whenever that happens.
+Restart the backend with the tunnel running. Once it's ready, it registers `<TELEGRAM_WEBHOOK_BASE_URL>/api/telegram/webhook` with Telegram, using the bot token and webhook secret from `.env`. The result is in the log:
+
+| Log message | Meaning |
+|---|---|
+| `Telegram webhook registered: …` | Done |
+| `Telegram webhook not registered. Fix these settings …` | Lists every missing or invalid setting |
+| `Telegram webhook not registered: TELEGRAM_WEBHOOK_BASE_URL is empty` | Set the address from step 4 |
+| `Telegram webhook not registered for …` | Telegram refused or couldn't be reached. The reason follows, e.g. `Unauthorized` for a wrong bot token. |
+
+None of these stop the backend, so stored messages stay available. Only a missing or invalid `TELEGRAM_WEBHOOK_SECRET` does. The bot token and secret are never logged.
+
+Free tunnel URLs change each time the tunnel restarts. When that happens, update `TELEGRAM_WEBHOOK_BASE_URL` and restart the backend. Telegram keeps undelivered messages for up to 24 hours and sends them after the webhook is registered again.
 
 ### 6. Try it
 

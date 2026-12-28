@@ -1,6 +1,7 @@
 package com.pim.telegram.controller;
 
 import com.pim.support.WebSecurityTestConfig;
+import com.pim.telegram.config.TelegramProperties;
 import com.pim.telegram.dto.TelegramUpdate;
 import com.pim.telegram.service.TelegramWebhookService;
 import com.pim.telegram.service.WebhookResult;
@@ -13,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.util.StringUtils;
 
 import java.net.URI;
 
@@ -53,8 +55,18 @@ class TelegramWebhookControllerTests {
 	@Autowired
 	private MockMvc mockMvc;
 
+	@Autowired
+	private TelegramProperties properties;
+
 	@MockitoBean
 	private TelegramWebhookService webhookService;
+
+	/** Otherwise running the tests could change the real bot's webhook. Values are not printed on failure. */
+	@Test
+	void testProfileIgnoresRealBotSettings() {
+		assertThat(StringUtils.hasText(properties.botToken())).isFalse();
+		assertThat(StringUtils.hasText(properties.webhookBaseUrl())).isFalse();
+	}
 
 	@Test
 	void acceptsUpdateWithValidSecret() throws Exception {

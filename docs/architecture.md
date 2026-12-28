@@ -14,7 +14,7 @@ The code is organised by feature. Each feature package holds its own `controller
 | `common.exception` | `ErrorCode`, `ApiException`, `ResourceNotFoundException`, `GlobalExceptionHandler` | Phase 3 |
 | `user` | `User` entity and repository, BCrypt `PasswordEncoder`, owner account created from `.env` at startup, `CurrentUserProvider` interface | Phases 2 and 4 |
 | `message` | `TelegramMessage` entity and repository; list, search, filter, sort, detail and delete APIs (`MessageService`, `MessageSpecifications`) | Phases 2 and 5 |
-| `telegram` | Webhook controller, secret-token filter, update DTOs, `TelegramWebhookService` (authorisation, duplicate handling, storage). See [telegram.md](telegram.md). | Phase 4 |
+| `telegram` | Webhook controller, secret-token filter, update DTOs, `TelegramWebhookService` (authorisation, duplicate handling, storage), `TelegramWebhookRegistrar` (registers the webhook on startup through `TelegramBotClient`). See [telegram.md](telegram.md). | Phase 4 |
 | `common.config`, `common.web` | `Clock` bean; `JsonErrorWriter` for errors raised in filters | Phases 5 and 6 |
 | `auth` | `SecurityConfig` (rules, sessions, CSRF, CORS, security headers), `AuthenticationConfig` (BCrypt via `DaoAuthenticationProvider`), `AuthController`, `AuthService`, `LoginAttemptService`, `SecurityCurrentUserProvider` | Phase 6 |
 | `dashboard` | Statistics endpoint (`DashboardService`); time-zone-aware day, week and month counts, 30-day activity | Phase 5 |
